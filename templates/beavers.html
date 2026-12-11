@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Бобры{% endblock %}
+
+{% block content %}
+<div>
+    <h1>Бобры</h1>
+    {% if user and user.role in ("moderator", "admin") %}
+        <a href="/beavers/new" class="btn">+ Добавить бобра</a>
+    {% endif %}
+</div>
+
+{% if msg == "created" %}
+    <p class="alert alert-success">Бобр добавлен.</p>
+{% elif msg == "updated" %}
+    <p class="alert alert-success">Данные обновлены.</p>
+{% elif error %}
+    <p class="alert alert-error">{{ error }}</p>
+{% endif %}
+
+{% if beavers %}
+<table id="beavers-table">
+    <thead> <!--шапка таблицы-->
+    <tr> <!--контейнер для ячеек таблицы-->
+        <th>ID</th> <!--ячейка заголовка таблицы-->
+        <th>Кличка</th>
+        <th>Вес, кг</th>
+        <th>Возраст</th>
+        <th>Пол</th>
+        <th>Статус</th>
+        <th>Плотина</th>
+        <th>Действия</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for b in beavers %}
+        <tr data-id="{{ b.id }}"> <!--строка таблицы-->
+            <!--ячейки с данными-->
+            <td>{{ b.id }}</td>
+            <td><a href="/beavers/{{ b.id }}">{{ b.name }}</a></td>
+            <td>{{ "%.1f"|format(b.weight) }}</td> <!--форматирует число с одним знаком после запятой-->
+            <td>{{ b.age }}</td>
+            <td>{{ b.sex or "—" }}</td>
+            <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td> <!--динамический класс-->
+            <td>
+                {% if b.dam %}
+                    <a href="/dams/{{ b.dam.id }}">{{ b.dam.name }}</a>
+                {% else %}—{% endif %}
+            </td>
+            <td>
+                {% if user and user.role in ("moderator", "admin") %}
+                    <a href="/beavers/{{ b.id }}/edit" class="btn">Изменить</a>
+                {% endif %}
+                {% if user and user.role == "admin" %}
+                    <button type="button" class="btn btn-danger del-btn" data-id="{{ b.id }}">
+                        Удалить
+                    </button>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+    <p class="muted">Пока нет ни одного бобра.</p>
+{% endif %}
+
+<script>
+// fetch-удаление без перезагрузки страницы
+// скрипт находит все кнопки «Удалить» (у них класс del-btn) и вешает на них обработчик клика.
+document.querySelectorAll('.del-btn').forEach(btn => {
+    // .forEach(btn => {...}) — для каждой найденной кнопки выполняем функцию.
+
+    btn.addEventListener('click', async () => {
+        // когда пользователь кликает на эту кнопку, выполняем код внутри
+        // async/await нужны, чтобы сервер ждал ответ
+
+        // 1) получаем ID бобра из data-атрибута кнопки
+        const id = btn.dataset.id;
+        // data-id в HTML — это атрибут, который мы задали в цикле Jinja
+        // btn.dataset.id читает его
+
+        // 2) спрашиваем подтверждение у пользователя
+        if (!confirm(`Удалить бобра #${id}?`)) return;
+        // confirm(...) — встроенное окно браузера с кнопками «ОК» и «Отмена»
+        // если пользователь нажал «Отмена», confirm вернёт false, и мы выйдем из функции (return)
+        // если нажал «ОК» — confirm вернёт true, и код пойдёт дальше
+
+        // 3) блокируем кнопку, чтобы её нельзя было нажать дважды
+        btn.disabled = true;
+
+        try {
+            // 4) отправляем DELETE-запрос на сервер
+            const res = await fetch(`/api/beavers/${id}`, { method: 'DELETE' });
+
+            // 5) проверяем, что сервер ответил успешно
+            if (res.ok) {
+
+                // 6) удаляем строку таблицы из HTML
+                btn.closest('tr').remove();
+                // btn.closest('tr') - идёт от кнопки вверх по DOM-дереву, пока не найдёт <tr>
+                // .remove() - удаляет этот <tr> из страницы
+
+                // 7) если после удаления таблица стала пустой — перезагружаем страницу
+                if (document.querySelectorAll('#beavers-table tbody tr').length === 0) {
+                    location.reload();
+                }
+
+            } else if (res.status === 403) {
+                alert('Недостаточно прав для удаления.');
+
+            } else {
+                alert('Не удалось удалить. Код: ' + res.status);
+
+            }
+
+        } catch (e) {
+            // срабатывает, если fetch не смог выполниться (например, пропал интернет)
+            alert('Ошибка сети: ' + e.message);
+
+        } finally {
+            btn.disabled = false;
+            // разблокировка кнопки
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ beaver.name }}{% endblock %}
+
+{% block content %}
+<h1>🦫 {{ beaver.name }} <a href="/beavers" class="btn" style="float: right;">← Назад</a></h1>
+
+<div class="card">
+    <p><b>ID:</b> {{ beaver.id }} | <b>Вес:</b> {{ "%.1f"|format(beaver.weight) }} кг | <b>Возраст:</b> {{ beaver.age }} лет</p>
+    <p><b>Пол:</b> {{ beaver.sex or "—" }} | <b>Статус:</b> <span class="badge badge-{{ beaver.status }}">{{ beaver.status }}</span></p>
+    <p><b>Плотина:</b>
+        {% if beaver.dam %}
+            <a href="/dams">{{ beaver.dam.name }}</a> (река {{ beaver.dam.river }})
+        {% else %}
+            <span class="muted">не привязан</span>
+        {% endif %}
+    </p>
+
+    {% if user and user.role in ("moderator", "admin") %}
+        <a href="/beavers/{{ beaver.id }}/edit" class="btn">Редактировать</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Наблюдения</h2>
+    {% if observations %}
+        <ul>
+            {% for o in observations %}
+                <li>
+                    <span class="badge badge-active">{{ o.kind }}</span>
+                    <small class="muted">{{ o.created_at.strftime("%d.%m %H:%M") }}</small> —
+                    {{ o.note }} <small class="muted">({{ o.user.username if o.user else "—" }})</small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">Нет наблюдений.</p>
+    {% endif %}
+
+    {% if user and user.role in ("moderator", "admin") %}
+        <hr style="margin: 15px 0;">
+        <form method="post" action="/beavers/{{ beaver.id }}/observations" style="display: flex; gap: 10px;">
+            <select name="kind" style="flex: 1;">
+                <option value="sighting">Замечен</option>
+                <option value="feeding">Кормление</option>
+                <option value="repair">Ремонт</option>
+                <option value="health">Здоровье</option>
+                <option value="other">Прочее</option>
+            </select>
+            <input type="text" name="note" placeholder="Заметка" required style="flex: 3;">
+            <button type="submit" class="btn">Добавить</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

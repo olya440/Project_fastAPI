@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}403 — Доступ запрещён{% endblock %}
+
+{% block content %}
+<div class="card auth-card">
+    <h1 style="color: var(--danger);">403</h1>
+    <h2>Недостаточно прав</h2>
+    <p class="muted">
+        Вам недоступен данный раздел.
+        {% if needed_role %}
+            Требуется роль <strong>{{ needed_role }}</strong> или выше.
+        {% endif %}
+    </p>
+    <a href="/beavers" class="btn">← К бобрам</a>
+</div>
+{% endblock %}

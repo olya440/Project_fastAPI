@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Бобры{% endblock %} — Beaver Registry</title> <!--позволяет дочерним страницам переопределять заголовок-->
+    <link rel="stylesheet" href="/static/style.css"> <!--подключение css-->
+</head>
+<body>
+<header class="navbar"> <!--шапка-->
+    <a href="/beavers">🦫 Beaver Registry</a>
+
+    <nav class="nav-links"> <!-- навигация -->
+        <a href="/beavers">Бобры</a>
+        <a href="/dams">Плотины</a>
+        <a href="/stats">Статистика</a>
+        {% if user and user.role == "admin" %}
+            <a href="/etl">ETL</a>
+        {% endif %}
+    </nav>
+
+    <div class="nav-user">
+        {% if user %}
+            <span>Вы вошли как <strong>{{ user.username }}</strong> ({{ user.role }})</span> <!-- <strong> - делает логин жирным-->
+            <form method="post" action="/api/logout" style="display:inline;">
+                <button type="submit" class="btn">Выйти</button>
+            </form>
+        {% else %}
+            <a href="/login" class="btn">Войти</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="container">
+    <!--сюда будут вставляться html страницы-->
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

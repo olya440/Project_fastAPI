@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Редактирование" if mode == "edit" else "Новый бобр" }}{% endblock %}
+
+{% block content %}
+<div class="card auth-card" style="max-width: 600px;">
+    <h1>{{ "Редактировать: " ~ beaver.name if mode == "edit" else "Новый бобр" }}</h1>
+
+    <!--сообщение об ошибке (изначально скрыто)-->
+    <div id="form-message"></div>
+
+    <form id="beaver-form" class="form" novalidate>
+        <label class="field">
+            <span>Кличка</span>
+            <input type="text" name="name" value="{{ beaver.name if beaver else '' }}">
+        </label>
+
+        <label class="field">
+            <span>Вес, кг (0–40)</span>
+            <input type="number" name="weight" step="0.1" value="{{ beaver.weight if beaver else 0 }}">
+        </label>
+
+        <label class="field">
+            <span>Возраст, лет (0–25)</span>
+            <input type="number" name="age" step="1" value="{{ beaver.age if beaver else 0 }}">
+        </label>
+
+        <label class="field">
+            <span>Пол</span>
+            <select name="sex">
+                {% set sx = beaver.sex if beaver else "unknown" %}
+                {% set sel_unknown = "selected" if sx == "unknown" else "" %}
+                {% set sel_m = "selected" if sx == "M" else "" %}
+                {% set sel_f = "selected" if sx == "F" else "" %}
+                <option value="unknown" {{ sel_unknown }}>неизвестно</option>
+                <option value="M" {{ sel_m }}>M</option>
+                <option value="F" {{ sel_f }}>F</option>
+            </select>
+        </label>
+
+        <label class="field">
+            <span>Статус</span>
+            <select name="status">
+                {% set st = beaver.status if beaver else "active" %}
+                {% for s in ["active", "relocated", "dead", "missing"] %}
+                    {% set sel = "selected" if st == s else "" %}
+                    <option value="{{ s }}" {{ sel }}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="field">
+            <span>Плотина</span>
+            <select name="dam_id">
+                <option value="">— без плотины —</option>
+                {% for d in dams %}
+                    {% set sel_dam = "selected" if beaver and beaver.dam_id == d.id else "" %}
+                    <option value="{{ d.id }}" {{ sel_dam }}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button type="submit" class="btn">Сохранить</button>
+            <a href="/beavers" class="btn" style="background: #ccc; border-color: #ccc; color: #333;">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Получаем элементы страницы
+    const form = document.getElementById('beaver-form');
+    const button = form.querySelector('button[type="submit"]');
+    const message = document.getElementById('form-message');
+
+    // Словарь для перевода технических названий полей в человекочитаемые
+    const fieldNames = {
+        name: 'Кличка',
+        weight: 'Вес',
+        age: 'Возраст',
+        sex: 'Пол',
+        status: 'Статус',
+        dam_id: 'Плотина'
+    };
+
+    // Функция для генерации красивого текста ошибки из ответа Pydantic
+    function validationMessage(error) {
+        const field = error.loc[error.loc.length - 1];
+        const label = fieldNames[field] || 'Данные';
+
+        if (error.type === 'missing') return label + ': поле обязательно';
+        if (field === 'name') return label + ': введите от 1 до 100 символов';
+        if (field === 'weight') return label + ': введите число от 0 до 40';
+        if (field === 'age') return label + ': введите число от 0 до 25';
+        if (field === 'dam_id') return label + ': выберите плотину из списка';
+
+        return label + ': неверное значение';
+    }
+
+    // Перехватываем отправку формы
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault(); // Отменяем стандартную отправку с перезагрузкой
+        button.disabled = true;
+        message.className = '';
+        message.textContent = 'Отправка...';
+
+        // Собираем данные из формы
+        const data = {
+            name: form.elements.name.value,
+            weight: form.elements.weight.value ? Number(form.elements.weight.value) : null,
+            age: form.elements.age.value ? Number(form.elements.age.value) : null,
+            sex: form.elements.sex.value,
+            status: form.elements.status.value,
+            dam_id: form.elements.dam_id.value ? Number(form.elements.dam_id.value) : null
+        };
+
+        // Определяем, куда отправлять: в API создания или обновления
+        const isEdit = "{{ mode }}" === "edit";
+        const beaverId = "{{ beaver.id if beaver else '' }}";
+        const url = isEdit ? `/api/beavers/${beaverId}` : '/api/beavers';
+
+        try {
+            const response = await fetch(url, {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+
+            const result = response.headers.get('content-type')?.includes('json') ? await response.json() : null;
+
+            if (response.ok) {
+                message.className = 'alert alert-success';
+                message.textContent = isEdit ? 'Данные обновлены!' : 'Бобр создан!';
+                // Через 1.5 секунды перенаправляем обратно в список
+                setTimeout(() => { window.location.href = '/beavers'; }, 1500);
+            } else {
+                message.className = 'alert alert-error';
+                if (response.status === 422 && Array.isArray(result?.detail)) {
+                    // Показываем ошибки валидации Pydantic
+                    message.innerHTML = result.detail.map(validationMessage).join('<br>');
+                } else {
+                    message.textContent = typeof result?.detail === 'string' ? result.detail : 'Произошла ошибка при сохранении';
+                }
+            }
+        } catch (error) {
+            message.className = 'alert alert-error';
+            message.textContent = 'Ошибка сети. Проверьте подключение.';
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>
+{% endblock %}

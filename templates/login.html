@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div class="card auth-card"> <!--классы для стилий карточек-->
+    <h1>Вход в систему</h1>
+
+    {% if error %}
+        <p class="alert alert-error">Неверное имя пользователя или пароль.</p> <!--классы для красной плашки с левой красной полоской-->
+    {% endif %}
+
+    <form method="post" action="/api/login" class="form"> <!--поля идут вертикально, между ними отступ 1rem-->
+        <label class="field"> <!--label - элемент подпись-->
+            <span>Имя пользователя</span>
+            <input type="text" name="username" required minlength="3" maxlength="50">
+        </label>
+        <label class="field"> <!--обёртка для поля-->
+            <span>Пароль</span>
+            <input type="password" name="password" required minlength="1" maxlength="128">
+        </label>
+        <button type="submit" class="btn">Войти</button> <!--зеленая кнопка с белым текстом-->
+    </form>
+
+    <p class="muted">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p> <!--серый мелкий текст-->
+</div>
+{% endblock %}

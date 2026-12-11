@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Импорт данных{% endblock %}
+
+{% block content %}
+<h1>Импорт данных (ETL)</h1>
+
+{% if msg == "uploaded" %}
+    <p class="alert alert-success">Файл загружен. Теперь запустите пайплайн.</p>
+{% elif msg == "finished" %}
+    <p class="alert alert-success">Импорт успешно завершён!</p>
+{% elif error %}
+    <p class="alert alert-error">{{ error }}</p>
+{% endif %}
+
+<!--загрузка файла-->
+<div class="card">
+    <h2>1. Загрузить файл</h2>
+    <form method="post" action="/etl/upload" enctype="multipart/form-data" style="display: flex; gap: 10px;">
+        <input type="file" name="file" accept=".csv" required>
+        <button type="submit" class="btn">Загрузить</button>
+    </form>
+</div>
+
+<!--запуск пайплайна-->
+<div class="card">
+    <h2>2. Запустить обработку</h2>
+    <form method="post" action="/etl/run" style="display: flex; gap: 10px;">
+        <select name="source" style="flex: 1;">
+            {% for s in sources %}
+                <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Запустить</button>
+    </form>
+</div>
+
+<!--краткая сводка о последнем запуске-->
+{% if runs %}
+    <div class="card">
+        <h2>Последний запуск</h2>
+        <p>
+            Файл: <strong>{{ runs[0].source_filename }}</strong> |
+            Статус: <span class="badge {% if runs[0].status == 'finished' %}badge-active{% else %}badge-dead{% endif %}">{{ runs[0].status }}</span> |
+            Извлечено: {{ runs[0].rows_extracted }} |
+            Отклонено: {{ runs[0].rows_rejected }}
+        </p>
+    </div>
+{% endif %}
+
+{% endblock %}

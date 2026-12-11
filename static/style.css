@@ -1,0 +1,108 @@
+/* цвета */
+:root {
+    --green: #2b6e4f;
+    --bg: #f4f1e8; /* бежевый для фона*/
+    --danger: #c0392b;
+}
+
+/* общие стили */
+body {
+    font-family: sans-serif; /* шрифт без засечек */
+    background: var(--bg);
+    color: #1f2d27; /* темно-серый цвет текста */
+    margin: 0; /* убираем стандартные отступы браузера вокруг <body> */
+}
+
+a { color: var(--green); text-decoration: none; } /* все ссылки по умолчанию зелёные и без подчёркивания */
+a:hover { text-decoration: underline; } /* при наведении подчеркивание появляется*/
+
+.container { max-width: 1000px; margin: 20px auto; padding: 0 15px; } /* не растягиваем контент на всю ширину, по бокам центрируем по горизонтали, отступы по краям */
+
+/* навбар (панель навигации) */
+header.navbar {
+    display: flex; /* все дочернии элементы в один ряд */
+    align-items: center; /* элементы выравнены по центру по вертикали */
+    gap: 15px; /* отступ между эелементами */
+    background: var(--green);
+    color: white;
+    padding: 10px 20px; /* внутренние отступы */
+}
+header.navbar a { color: white; font-weight: bold; } /* ссылки внутри навбара белые и жирные */
+.nav-links { display: flex; gap: 15px; flex: 1; } /* растягиваем блок ссылок на всё свободное место, прижимая блок пользователя вправо */
+.nav-user { display: flex; align-items: center; gap: 10px; } /*  flex для выравнивания имени пользователя и кнопки «Выйти» */
+
+/* карточки */
+/*  белая «коробка» с закруглёнными углами, отступами и серой рамкой */
+.card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+}
+.auth-card { max-width: 400px; margin: 40px auto; } /* специальный вариант для страниц входа/регистрации */
+
+/* таблицы (Скругления и отступы) */
+table {
+    width: 100%; /* таблица занимает всю ширину контейнера */
+    background: white;
+    border-radius: 8px;
+    overflow: hidden; /* обрезает все, что выходит за пределы таблицы */
+}
+th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; } /*  отступы внутри каждой ячейки, выравнивание по левому краю, светлая горизонтальная линия между строками */
+th { background: #eef3ee; color: var(--green); } /* заголовки таблицы: светло-зелёный фон и зелёный текст */
+
+/* формы и кнопки */
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+button, .btn {
+    display: inline-block; /* кнопка ведёт себя как строчный элемент, но с возможностью задать padding и width */
+    padding: 8px 15px;
+    background: var(--green);
+    color: white;
+    border: none; /* убирает стандартную рамку браузера */
+    border-radius: 5px;
+    cursor: pointer; /* при наведении курсор становится «ручкой» (как у ссылки) */
+}
+.btn-danger { background: var(--danger); }
+
+/* алерты (Сообщения) */
+.alert { padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+.alert-error { background: #fdecea; color: var(--danger); }
+.alert-success { background: #e8f5e9; color: var(--green); }
+
+/* статусы бобров */
+.badge { padding: 3px 8px; border-radius: 12px; font-size: 0.8em; } /*  общий стиль «таблетки»: маленькие отступы, большое скругление (12px — чтобы получился «овал»), мелкий шрифт. */
+.badge-active { background: #d8efdc; color: #1f5139; }
+.badge-missing { background: #f2ecd6; color: #7a5f1a; }
+.badge-dead { background: #f0e2e0; color: #7d2f27; }
+.badge-relocated { background: #e3ecf9; color: #274b7d; }
+
+.muted { color: #6b7a72; font-size: 0.9em; }
+
+/* --- Сетка для карточек статистики (Flexbox) --- */
+.stat-grid {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.stat-box {
+    flex: 1;
+    text-align: center;
+    padding: 15px;
+    min-width: 150px; /* чтобы на телефоне карточки не сплющивались */
+}
+
+.stat-value {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: var(--green);
+}

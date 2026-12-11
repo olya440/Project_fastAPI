@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Плотины{% endblock %}
+
+{% block content %}
+    <h1>Плотины</h1>
+
+{% if dams %}
+    <table>
+        <tr> <!--контейнер для ячеек таблицы-->
+            <th>Название</th>
+            <th>Река</th>
+            <th>Длина (м)</th>
+            <th>Бобров на плотине</th>
+        </tr>
+        {% for d in dams %}
+            <tr>
+                <td><strong>{{ d.name }}</strong></td>
+                <td>{{ d.river }}</td>
+                <td>{{ "%.1f"|format(d.length_m) }}</td>
+                <td><span class="badge badge-active">{{ d.beavers|length }}</span></td> <!--возвращается список всех бобров и считается его длина-->
+            </tr>
+        {% endfor %}
+    </table>
+{% else %}
+    <p class="muted">Пока нет ни одной плотины.</p>
+{% endif %}
+{% endblock %}
