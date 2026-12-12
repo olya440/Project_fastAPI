@@ -7,7 +7,7 @@ from app.models.observations import Observations
 
 
 def list_beavers(db: Session):
-    return db.scalars(select(Beavers).order_by(Beavers.id)).all()
+    return db.scalars(select(Beavers).order_by(Beavers.id)).all() #колонка бобров
 
 def get_beaver_by_id(db: Session, id: int):
     return db.scalar(select(Beavers).where(Beavers.id == id))

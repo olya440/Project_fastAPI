@@ -21,17 +21,17 @@ from app.db_api import (
 
 router = APIRouter()
 
-
+#корневой маршрут
 @router.get("/")
 def root():
     return RedirectResponse(url="/beavers")
 
-#1.Список всех бобров
+#список всех бобров
 @router.get("/beavers", response_class=HTMLResponse)
 def beavers_list(
         request: Request,
         db: Session = Depends(get_db),
-        user: Users = Depends(require_user),
+        user: Users = Depends(require_user), #проверяет, что пользователь авторизован
         msg: str | None = None,
         error: str | None = None
 ):
@@ -43,7 +43,7 @@ def beavers_list(
     )
 
 
-#2.Карточка одного бобра
+#карточка одного бобра
 @router.get("/beavers/{id}", response_class=HTMLResponse)
 def beaver_detail(
         id: int,
@@ -63,7 +63,7 @@ def beaver_detail(
     )
 
 
-#3.Форма создания (GET)
+#форма создания
 @router.get("/beavers/new", response_class=HTMLResponse)
 def beaver_new_page(
         request: Request,
@@ -78,7 +78,7 @@ def beaver_new_page(
     )
 
 
-#4.Форма редактирования (GET)
+#форма редактирования
 @router.get("/beavers/{id}/edit", response_class=HTMLResponse)
 def beaver_edit_page(
         id: int,
@@ -98,18 +98,18 @@ def beaver_edit_page(
     )
 
 
-#5.API СОЗДАНИЯ (принимает JSON от fetch)
+#API создания (принимает JSON от fetch)
 @router.post("/api/beavers")
 def api_create_beaver(
-        data: BeaverCreate,
+        data: BeaverCreate, #JSON из fetch
         db: Session = Depends(get_db),
         user: Users = Depends(require_role("moderator"))
 ):
-    beaver = create_beaver(db, data.model_dump(), user.id)
+    beaver = create_beaver(db, data.model_dump(), user.id) #data.model_dump() — превращает объект Pydantic в словарь
     return {"ok": True, "id": beaver.id}
 
 
-#6.API ОБНОВЛЕНИЯ (принимает JSON от fetch)
+#API обновления (принимает JSON от fetch)
 @router.put("/api/beavers/{id}")
 def api_update_beaver(
         id: int,
@@ -117,24 +117,24 @@ def api_update_beaver(
         db: Session = Depends(get_db),
         user: Users = Depends(require_role("moderator"))
 ):
-    beaver = updated_beaver_by_id(db, id, data.model_dump(exclude_unset=True), user.id)
+    beaver = updated_beaver_by_id(db, id, data.model_dump(exclude_unset=True), user.id) #exclude_unset=True — возвращает только те поля, которые были явно переданы
     if not beaver:
         raise HTTPException(status_code=404, detail="Бобр не найден")
     return {"ok": True, "id": beaver.id}
 
 
-#7.Fetch-удаление (API)
+#fetch-удаление
 @router.delete("/api/beavers/{id}")
 def beaver_delete(
         id: int,
         db: Session = Depends(get_db),
-        user: Users = Depends(require_role("admin"))
+        user: Users = Depends(require_role("admin")),
 ):
     delete_beaver_by_id(db, id)
     return {"ok": True}
 
 
-#8.Добавление наблюдения
+#добавление наблюдения
 @router.post("/beavers/{id}/observations")
 def add_observation(
         id: int,

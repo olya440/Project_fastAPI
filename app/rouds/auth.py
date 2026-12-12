@@ -36,7 +36,7 @@ def login(
         return RedirectResponse("/login?error=wrong", status_code=302) #статус код означает временное перенаправление
 
     response = RedirectResponse("/beavers", status_code=302)
-    login_user(db, response, user)
+    login_user(db, response, user) #создаёт сессию в базе и ставит cookie
     return response
 
 @router.get("/register", response_class=HTMLResponse)

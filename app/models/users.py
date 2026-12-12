@@ -2,8 +2,9 @@ from sqlalchemy import String, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 #через Mapped мы показываем, что это колонка, а не просто переменная; mapped_column - функция, которая создает саму колонку
 
-from app.database import Base
+from app.database import Base #родительский класс из database.py
 
+#объявдение таблицы
 class Users(Base):
     __tablename__ = 'users'
 

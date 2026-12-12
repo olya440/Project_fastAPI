@@ -1,5 +1,5 @@
 from typing import Optional, List
-# Optional - необязательно
+#Optional - необязательно
 
 from sqlalchemy import String, Float
 from sqlalchemy.orm import Mapped, mapped_column, relationship

@@ -25,7 +25,7 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 def beaver_payload():
     return {"name": "Борис", "weight": 22.5, "age": 6, "sex": "M", "status": "active", "dam_id": None}
 
-#импортирует ваше FastAPI-приложение, импорт внутри функции, чтобы не было циклического
+#импортирует FastAPI-приложение, импорт внутри функции, чтобы не было циклического
 @pytest.fixture
 def app():
     from app.main import app as application

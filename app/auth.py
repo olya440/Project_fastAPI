@@ -1,5 +1,5 @@
-import hashlib
-import secrets
+import hashlib #для хеширования паролей
+import secrets #для генерации случайного session_id
 
 from fastapi.params import Depends #нужен для передачи сессии бд в функцию get_current_user
 from sqlalchemy import select
@@ -55,7 +55,7 @@ def logout_user(db: Session, response: Response, request: Request):
     response.delete_cookie("session_id")
 
 def register_user(db: Session, username: str, password: str) -> Users:
-    # хешируем пароль и создаем юзера с ролью "user"
+    #хешируем пароль и создаем юзера с ролью "user"
     new_user = Users(username=username, password=hash_password(password), role="user")
     db.add(new_user)
     db.commit()

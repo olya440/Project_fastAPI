@@ -9,8 +9,8 @@
     <!--сообщение об ошибке (изначально скрыто)-->
     <div id="form-message"></div>
 
-    <form id="beaver-form" class="form" novalidate>
-        <label class="field">
+    <form id="beaver-form" class="form" novalidate> <!--novalidate — отключает встроенную браузерную валидацию-->
+        <label class="field"> <!--label подпись к элементу формы-->
             <span>Кличка</span>
             <input type="text" name="name" value="{{ beaver.name if beaver else '' }}">
         </label>
@@ -68,6 +68,7 @@
 </div>
 
 <script>
+    // Fetch-отправка формы
     // Получаем элементы страницы
     const form = document.getElementById('beaver-form');
     const button = form.querySelector('button[type="submit"]');
@@ -119,6 +120,7 @@
         const beaverId = "{{ beaver.id if beaver else '' }}";
         const url = isEdit ? `/api/beavers/${beaverId}` : '/api/beavers';
 
+        // Отправка запроса
         try {
             const response = await fetch(url, {
                 method: isEdit ? 'PUT' : 'POST',

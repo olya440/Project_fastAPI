@@ -6,7 +6,7 @@
 <h1>🦫 {{ beaver.name }} <a href="/beavers" class="btn" style="float: right;">← Назад</a></h1>
 
 <div class="card">
-    <p><b>ID:</b> {{ beaver.id }} | <b>Вес:</b> {{ "%.1f"|format(beaver.weight) }} кг | <b>Возраст:</b> {{ beaver.age }} лет</p>
+    <p><b>ID:</b> {{ beaver.id }} | <b>Вес:</b> {{ "%.1f"|format(beaver.weight) }} кг | <b>Возраст:</b> {{ beaver.age }} лет</p> <!--b - жирный текст-->
     <p><b>Пол:</b> {{ beaver.sex or "—" }} | <b>Статус:</b> <span class="badge badge-{{ beaver.status }}">{{ beaver.status }}</span></p>
     <p><b>Плотина:</b>
         {% if beaver.dam %}
@@ -24,9 +24,9 @@
 <div class="card">
     <h2>Наблюдения</h2>
     {% if observations %}
-        <ul>
+        <ul> <!--неупорядочный список-->
             {% for o in observations %}
-                <li>
+                <li> <!--определение отдельного элемента в списке-->
                     <span class="badge badge-active">{{ o.kind }}</span>
                     <small class="muted">{{ o.created_at.strftime("%d.%m %H:%M") }}</small> —
                     {{ o.note }} <small class="muted">({{ o.user.username if o.user else "—" }})</small>
@@ -47,7 +47,7 @@
                 <option value="health">Здоровье</option>
                 <option value="other">Прочее</option>
             </select>
-            <input type="text" name="note" placeholder="Заметка" required style="flex: 3;">
+            <input type="text" name="note" placeholder="Заметка" required style="flex: 3;"> <!--required — браузер не даст отправить пустую заметку-->
             <button type="submit" class="btn">Добавить</button>
         </form>
     {% endif %}

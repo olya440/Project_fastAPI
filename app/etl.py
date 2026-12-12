@@ -6,7 +6,7 @@ import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database import BASE_DIR
+from app.database import BASE_DIR #корень проекта
 from app.models.beavers import Beavers
 from app.models.etl_run import EtlRun
 
@@ -18,9 +18,9 @@ SAMPLE_CSV = DATA_DIR / "sample" / "beavers.csv" #файл для демонст
 #извлечечние
 def extract_csv(path: Path):
     with path.open(encoding='utf-8') as f:
-        return list(csv.DictReader(f))
+        return list(csv.DictReader(f)) #возвращает список словарей
 
-#конвертация
+#конвертация (строку в число)
 def parse_number(v):
     s = str(v).strip() if v is not None else ""
     if not s:
@@ -30,7 +30,7 @@ def parse_number(v):
     except ValueError:
         return None
 
-#преобразование
+#преобразование (валидация и очистка)
 def transform_dataframe(raw: pd.DataFrame):
     df = raw.copy()
     df["name"] = df["name"].astype(str).str.strip()
@@ -53,7 +53,7 @@ def transform_dataframe(raw: pd.DataFrame):
 
 #загрузка
 def load_beavers(db: Session, beavers: pd.DataFrame, user_id: int):
-    existing = {n.strip() for n in db.scalars(select(Beavers.name))}
+    existing = {n.strip() for n in db.scalars(select(Beavers.name))} #множество имён всех бобров, которые уже есть в базе
     new = beavers.loc[~beavers.index.isin(existing)]
 
     db.add_all([
@@ -63,7 +63,7 @@ def load_beavers(db: Session, beavers: pd.DataFrame, user_id: int):
             age=int(row.age),
             updated_by_id=user_id,
         )
-        for row in new.itertuples()
+        for row in new.itertuples() #проход по каждой строке в датафрейм
     ])
 
 
@@ -93,7 +93,7 @@ def finish_run(db: Session, run: EtlRun, extracted: pd.DataFrame, loaded: pd.Dat
 def run_etl(db: Session, path: Path, user_id: int):
     run = create_run(db, "etl", path.name, user_id)
     try:
-        rows = extract_csv(path)
+        rows = extract_csv(path) #читаем файл
         clean, rejected = transform_dataframe(
             pd.DataFrame(rows, columns=['name', 'weight', 'age'])
         )
@@ -111,7 +111,7 @@ def save_upload(filename: str, payload: bytes) -> Path:
     target.write_bytes(payload) #сохраняет файл на диск
     return target
 
-
+#список доступных источников
 def list_sources():
     sources = ["sample"]
     if UPLOAD_DIR.exists():

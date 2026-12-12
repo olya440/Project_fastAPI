@@ -17,5 +17,5 @@ class Beavers(Base):
     status: Mapped[str] = mapped_column(String, default='active')
     dam_id: Mapped[Optional[int]] = mapped_column(ForeignKey('dams.id', ondelete='SET NULL'))
     updated_by_id: Mapped[Optional[int]] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
-    dam: Mapped[Optional['Dams']] = relationship(back_populates='beavers')
+    dam: Mapped[Optional['Dams']] = relationship(back_populates='beavers') #связь двусторонняя: из бобра можно получить плотину (beaver.dam), а из плотины — список бобров (dam.beavers)
     updated_by: Mapped[Optional[Users]] = relationship()

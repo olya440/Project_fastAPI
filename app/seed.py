@@ -25,6 +25,7 @@ DEFAULT_BEAVERS = [
     ("Вэний", 30.5, 18, "M", "missing", None),
 ]
 
+#создание таблиц
 def init_db():
     Base.metadata.create_all(engine) #для каждой модели генерирует скл
 
@@ -74,5 +75,5 @@ def init_db():
 
 if __name__ == '__main__':
     init_db()
-    print("БД успешно создана и наполнена!")
+    print("БД успешно создана и наполнена")
 
